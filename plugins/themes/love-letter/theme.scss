@@ -1,0 +1,21 @@
+/* 情书主题：主体样式在 mod 组件内，这里只保留主题级变量与共享外壳调整。 */
+.theme-love-letter.player-open {
+  --lyrics-theme-accent: #383532;
+  --lyrics-theme-ink: #383532;
+  --lyrics-theme-muted: #383532a8;
+}
+
+.theme-love-letter .player-sheet {
+  inset: 0;
+  padding: 0;
+  color: #383532;
+  background: #f4f4f4;
+  grid-template-rows: 0 minmax(0, 1fr);
+}
+
+/* 该主题用独立纸张背景，隐藏默认的封面模糊背景与底部播放栏 */
+.theme-love-letter .player-sheet .immersive-background,
+.theme-love-letter .player-sheet .player-header,
+.theme-love-letter.player-open .mini-player {
+  display: none;
+}

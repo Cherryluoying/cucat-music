@@ -1,0 +1,110 @@
+/* Player surfaces only. The separately built Core control console stays isolated. */
+.cucat-app {
+  color-scheme: var(--cucat-color-scheme, dark);
+  --cucat-surface: rgb(18 28 39 / 76%);
+  --cucat-surface-raised: rgb(31 43 56 / 80%);
+  --cucat-text: #f3f6fa;
+  --cucat-text-muted: #a6b1bf;
+  --cucat-accent: #a9c6d5;
+  --cucat-radius: 22px;
+  --cucat-glass-blur: 24px;
+}
+
+.cucat-app :is(.settings-panel, .queue-panel, .playlist-dialog, .track-context-menu) {
+  color: var(--cucat-text);
+  border-color: color-mix(in srgb, var(--cucat-text) 14%, transparent);
+  border-radius: var(--cucat-radius);
+  background: var(--cucat-surface);
+  backdrop-filter: blur(var(--cucat-glass-blur)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--cucat-glass-blur)) saturate(1.35);
+}
+
+.cucat-app :is(.admin-kicker, .settings-hint, .muted-copy) {
+  color: var(--cucat-text-muted);
+}
+
+.cucat-app :is(.primary-action, .settings-save, .active-control) {
+  accent-color: var(--cucat-accent);
+}
+
+.cucat-app.modern-shell {
+  --cucat-divider: color-mix(in srgb, var(--cucat-text) 16%, transparent);
+  --cucat-hover: color-mix(in srgb, var(--cucat-accent) 15%, transparent);
+  --accent: var(--cucat-accent);
+  --muted: var(--cucat-text-muted);
+
+  :is(.settings-panel, .queue-panel, .playlist-dialog, .account-dialog, .track-context-menu) {
+    background: var(--cucat-surface);
+    color: var(--cucat-text);
+    border-color: var(--cucat-divider);
+    border-radius: var(--cucat-radius);
+    accent-color: var(--cucat-accent);
+
+    :is(.settings-tabs, .settings-status, .settings-fieldset) { border-color: var(--cucat-divider); }
+    :is(.help, small, .settings-status, .settings-tabs button, .theme-choice-copy small) { color: var(--cucat-text-muted); }
+    :is(.setting-label, .theme-choice-copy strong, .radio-option strong, .settings-tabs button.selected) { color: var(--cucat-text); }
+    :is(select, input[type="text"], input[type="url"], .theme-choice, .radio-option, .editing-track) {
+      background-color: var(--cucat-surface-raised);
+      color: var(--cucat-text);
+      border-color: var(--cucat-divider);
+    }
+    :is(.settings-tabs button.selected, .theme-choice.selected, .theme-choice:hover, .radio-option:has(input:checked)) {
+      border-color: var(--cucat-accent);
+      box-shadow: none;
+    }
+    input { accent-color: var(--cucat-accent); }
+    :is(button:hover, .radio-option:hover) { background-color: var(--cucat-hover); }
+  }
+  .player-ui-settings {
+    border-bottom: 1px solid var(--cucat-divider);
+    h3 { margin-top: 0; }
+    select { padding: 6px 10px; border-radius: 8px; }
+  }
+
+  &:not(.player-open) {
+    background: var(--cucat-surface-raised);
+    color: var(--cucat-text);
+    :is(.library-main, .titlebar, .sidebar, .mini-player, .public-track-summary) {
+      background: var(--cucat-surface);
+      color: var(--cucat-text);
+      border-color: var(--cucat-divider);
+    }
+    :is(.global-search, .main-miniplayer__volume-popover) {
+      background: var(--cucat-surface-raised);
+      border-color: var(--cucat-divider);
+    }
+    :is(.section-heading h2, .track-row, .track-info strong, .global-search input, .mini-track strong,
+        .album-card strong, .album-intro h1, .artist-card strong, .playlist-card strong, .public-track-summary h1) {
+      color: var(--cucat-text);
+    }
+    :is(.sidebar > button, .track-info small, .track-album, .track-duration, .navigation-group,
+        .album-card small, .section-heading .text-button, .global-search, .mini-artist-link) {
+      color: var(--cucat-text-muted);
+    }
+    .sidebar > button.selected {
+      color: var(--cucat-surface-raised);
+      background: var(--cucat-accent);
+    }
+    :is(.track-row:hover, .track-row.current, .artist-card:hover, .album-card:hover, .track-more-menu button:hover) {
+      background: var(--cucat-hover);
+    }
+    .track-row.current .track-info strong { color: var(--cucat-accent); }
+    .track-more-menu { background: var(--cucat-surface-raised); border-color: var(--cucat-divider); }
+    :is(.track-more-menu button, .artist-detail-intro h1, .album-tabs button.selected, .artist-tabs button.selected,
+        .artist-tabs h2, .search-results-heading h1) { color: var(--cucat-text); }
+    .main-miniplayer {
+      --main-mini-text: var(--cucat-text);
+      --main-mini-muted: var(--cucat-text-muted);
+      --main-mini-accent: var(--cucat-accent);
+      --main-mini-border: var(--cucat-divider);
+      &::before { background: var(--cucat-surface); }
+    }
+  }
+  .main-miniplayer[data-mini-player="core.dock"] {
+    border-radius: 0;
+    &::before { background: var(--cucat-surface) !important; }
+    .main-miniplayer__seek { display: block !important; pointer-events: auto; }
+    --main-mini-text: var(--cucat-text);
+    --main-mini-muted: var(--cucat-text-muted);
+  }
+}

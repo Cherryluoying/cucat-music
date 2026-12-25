@@ -1,0 +1,127 @@
+/**
+ * 情书主题（love-letter）可调配置
+ * 纸张背景 + 人物立绘 + 竖排歌名 + 聚焦歌词
+ */
+export const loveLetterThemeConfig = {
+  id: 'love-letter',
+  name: '情书',
+  version: '1.0.0',
+
+  adjustableSettings: [
+    {
+      key: 'characterImage',
+      label: '人物图',
+      type: 'image',
+      default: '',
+      help: '上传本地图片或粘贴图片地址；留空时使用内置默认透明背景人物立绘。',
+    },
+    {
+      key: 'showCharacter',
+      label: '显示人物区域',
+      type: 'boolean',
+      default: true,
+      help: '关闭后歌词居中铺满，适合纯文字阅读。',
+    },
+    {
+      key: 'characterScale',
+      label: '人物大小',
+      type: 'slider',
+      min: 0.4,
+      max: 1.8,
+      step: 0.05,
+      default: 1,
+      help: '1.0 为默认尺寸。',
+    },
+    {
+      key: 'characterOffsetX',
+      label: '人物左右位置',
+      type: 'slider',
+      min: -25,
+      max: 25,
+      step: 1,
+      default: 0,
+      help: '负值向左，正值向右（相对区域宽度的百分比）。',
+    },
+    {
+      key: 'characterOffsetY',
+      label: '人物高低位置',
+      type: 'slider',
+      min: -20,
+      max: 25,
+      step: 1,
+      default: 0,
+      help: '负值向上，正值向下。',
+    },
+    {
+      key: 'paperTint',
+      label: '纸张颜色',
+      type: 'color',
+      default: '#f4f4f4',
+      help: '纸张底色。开启“从封面自动取色”时会由封面主色微调。',
+    },
+    {
+      key: 'paperTexture',
+      label: '纸张纹理',
+      type: 'boolean',
+      default: true,
+      help: '叠加细微纸张颗粒，关闭后为纯净底色。',
+    },
+    {
+      key: 'paperBrightness',
+      label: '纸张亮度',
+      type: 'slider',
+      min: 0.6,
+      max: 1.2,
+      step: 0.01,
+      default: 1,
+    },
+    {
+      key: 'lyricInk',
+      label: '歌词墨色',
+      type: 'color',
+      default: '#383532',
+      help: '当前句的着色，其余歌词会自动淡化。',
+    },
+    {
+      key: 'ghostLyricBlur',
+      label: '非当前句模糊',
+      type: 'slider',
+      min: 0,
+      max: 3,
+      step: 0.1,
+      default: 0.7,
+      help: '未播放与已播放的句子轻微虚化，突出当前句。',
+    },
+    {
+      key: 'showTimeline',
+      label: '歌词时间轴',
+      type: 'boolean',
+      default: true,
+      help: '悬停歌词显示时间并可直接跳转，滚动时暂停跟随。',
+    },
+    {
+      key: 'albumAutoColor',
+      label: '从封面自动取色',
+      type: 'boolean',
+      default: true,
+      help: '每首歌从封面取主色，轻微染色纸张，让每首歌氛围不同。',
+    },
+  ],
+
+  themeOverrides: {
+    characterImage: '',
+    showCharacter: true,
+    characterScale: 1,
+    characterOffsetX: 0,
+    characterOffsetY: 0,
+    paperTint: '#f4f4f4',
+    paperTexture: true,
+    paperBrightness: 1,
+    lyricInk: '#383532',
+    ghostLyricBlur: 0.7,
+    showTimeline: true,
+    albumAutoColor: true,
+  },
+};
+
+export default loveLetterThemeConfig;

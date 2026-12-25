@@ -1,0 +1,6 @@
+{
+  "id": "apple-music",
+  "name": "Apple Music 流体歌词",
+  "version": "1.0.0",
+  "description": "iPad Apple Music 风格的流体歌词播放器，支持逐字高亮、弹簧动画和流体背景效果。"
+}

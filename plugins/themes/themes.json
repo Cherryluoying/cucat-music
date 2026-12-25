@@ -1,0 +1,33 @@
+[
+  {
+    "id": "default",
+    "name": "默认",
+    "description": "使用播放器原有的歌词页样式。",
+    "folder": "default",
+    "entry": "theme.css"
+  },
+  {
+    "id": "blue-bloom",
+    "name": "蓝花回声",
+    "description": "以蓝色玻璃、柔焦封面和细线波形呈现轻盈的歌词空间。",
+    "folder": "blue-bloom",
+    "entry": "theme.css",
+    "mod": "blue-bloom"
+  },
+  {
+    "id": "love-letter",
+    "name": "情书",
+    "description": "纸张、人物立绘与竖排歌名，歌词分层浮在信纸上。",
+    "folder": "love-letter",
+    "entry": "theme.css",
+    "mod": "love-letter"
+  },
+  {
+    "id": "apple-music",
+    "name": "Apple Music 流体歌词",
+    "description": "iPad Apple Music 风格的流体歌词播放器，支持逐字高亮、弹簧动画和流体背景效果。",
+    "folder": "apple-music",
+    "entry": "theme.css",
+    "mod": "apple-music"
+  }
+]

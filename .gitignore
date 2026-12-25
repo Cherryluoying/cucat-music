@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+.env
+gateway-bootstrap.json
+gateway-bootstrap.json.tmp
+gateway-state/
+npm-debug.log*
+test-results/
+playwright-report/

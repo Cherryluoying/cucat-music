@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { fixture } from "./management-fixture.mjs";
+import { calendarDate } from "../core/server/curation.ts";
+
+const app = await fixture();
+function client(area) {
+  const cookies = new Map();
+  return async (url,method="GET",payload=undefined,status=200) => {
+    const response = await app.inject({url:url.startsWith("/listen") ? url : "/internal/"+area+url,
+      headers:{["x-"+area+"-request"]:"1"}, method,payload,cookies:Object.fromEntries(cookies)});
+    assert.equal(response.statusCode,status,method+" "+url+" "+response.body.slice(0,200));
+    for (const cookie of response.cookies) cookies.set(cookie.name,cookie.value);
+    return response.body ? response.json() : null;
+  };
+}
+try {
+  const admin = client("admin"), listener = client("library");
+  await admin("/users","GET",undefined,404);
+  await admin("/library/tracks","GET",undefined,404);
+  await admin("/session");
+  const password = "test-admin-only";
+  await admin("/setup","POST",{password});
+  await admin("/login","POST",{password});
+  await listener("/listen?key=test-library-key","GET",undefined,302);
+  const [a,b] = await admin("/library/tracks");
+  assert.ok(a && b);
+  const path = "/library/tracks/"+a.id;
+  await admin(path,"PUT",{title:"Edited",artist:"Artist",album:"Album",lyrics:"example",cover:"https://example.org/a.png"});
+  const catalog = await listener("/catalog");
+  assert.equal(catalog.tracks[0].title,"Edited");
+  assert.equal(catalog.tracks[0].album,"Album");
+  assert.equal((await listener("/lyrics/"+a.id)).lyrics,"example");
+  await admin(path,"PUT",{lyrics:null});
+  assert.equal((await admin(path)).lyrics,"");
+  const list = {name:"Top",trackIds:[b.id,a.id],published:true};
+  const playlist = await admin("/library/playlists","POST",list);
+  assert.deepEqual((await listener("/playlists"))[0].trackIds,list.trackIds);
+  await admin("/library/playlists/"+playlist.id,"PUT",{...list,trackIds:[a.id]});
+  await admin("/library/curation/daily-playlists","POST",list);
+  const daily = {...list,date:calendarDate(),name:"Today"};
+  await admin("/library/curation/daily","POST",daily);
+  await admin("/library/curation/daily","POST",daily,400);
+  await admin("/library/curation/daily","POST",{...daily,date:"2026-02-31"},400);
+  await admin("/library/curation/rankings","POST",{...list,trackIds:["bad"]},400);
+  const ranking = await admin("/library/curation/rankings","POST",list);
+  await admin("/library/homepage","PUT",{showArtists:false});
+  await admin("/library/banners","PUT",{banners:[{title:"Hero",targetType:"track",targetId:b.id}]});
+  const home = await listener("/catalog");
+  assert.notEqual(home.contentRevision,catalog.contentRevision);
+  assert.equal((await listener("/catalog-state")).contentRevision,home.contentRevision);
+  assert.equal(home.homepage.showArtists,false);
+  assert.equal(home.daily.name,"Today");
+  assert.equal(home.homepage.banners[0].title,"Hero");
+  assert.deepEqual(home.rankings[0].trackIds,list.trackIds);
+  await admin("/library/curation/rankings/"+ranking.id,"DELETE");
+  assert.equal((await listener("/catalog")).rankings.length,0);
+  await admin(path,"DELETE");
+  const after = await listener("/catalog?refresh=1");
+  assert.equal(after.tracks.length,1);
+  assert.equal(after.albums[0].count,1);
+  assert.deepEqual(after.daily.trackIds,[b.id]);
+  await admin(path+"/restore","POST");
+  assert.equal((await listener("/catalog")).tracks.length,2);
+  const draft = await admin("/articles","POST",{title:"Test",body:"Plain"});
+  assert.equal((await listener("/articles")).total,0);
+  await admin("/articles/"+draft.id,"PUT",{...draft,published:true});
+  assert.equal((await listener("/articles/"+draft.id)).body,"Plain");
+  const account = {handle:"example",password:"member-password",displayName:"User"};
+  const {user} = await listener("/member/register","POST",account);
+  assert.equal((await admin("/users")).items[0].passwordHash,undefined);
+  await listener("/member/logout","POST",{});
+  await listener("/member/login","POST",account);
+  const thread = "/comments/article/"+draft.id;
+  const comment = await listener(thread,"POST",{body:"Hello"});
+  assert.equal((await admin("/comments?q=Hello")).total,1);
+  await admin("/comments/"+comment.id,"PUT",{hidden:true});
+  assert.equal((await listener(thread)).total,0);
+  await admin("/comments/"+comment.id,"PUT",{hidden:false});
+  assert.equal((await listener(thread)).total,1);
+  await listener("/comments/track/"+a.id,"POST",{body:"Song"});
+  await admin("/users/"+user.id,"PUT",{...user,status:"suspended"});
+  assert.equal((await listener("/member")).user,null);
+  await listener(thread,"POST",{body:"No"} ,401);
+  await admin("/articles/"+draft.id,"DELETE");
+  assert.equal((await admin("/comments")).total,1);
+  await admin("/users/"+user.id,"DELETE");
+  assert.equal((await admin("/comments")).total,0);
+} finally { await app.close(); }

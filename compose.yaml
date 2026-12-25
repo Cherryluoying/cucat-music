@@ -1,0 +1,11 @@
+services:
+  cucat-music:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3210:3210"
+    volumes:
+      - ./data:/app/data
+      - ./gateway-state:/app/gateway-state
+      # Local/SMB/NFS libraries: mount your music read-only and select /music in the console.
+      # - /mnt/nas/music:/music:ro
